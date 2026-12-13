@@ -1,0 +1,31 @@
+name: Check links
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"     # every Monday 06:00 UTC
+  workflow_dispatch:        # adds a "Run workflow" button for manual runs
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  linkcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4            # get your repo's files
+
+      - name: Check links
+        id: lychee
+        uses: lycheeverse/lychee-action@v2   # popular link checker
+        with:
+          args: --no-progress --max-retries 3 index.md
+          fail: false
+
+      - name: Open an issue if links are broken
+        if: steps.lychee.outputs.exit_code != 0
+        uses: peter-evans/create-issue-from-file@v5
+        with:
+          title: Broken links report
+          content-filepath: ./lychee/out.md
+          labels: broken-links
