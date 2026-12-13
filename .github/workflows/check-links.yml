@@ -1,4 +1,4 @@
-name: Check links
+name: check-links
 
 on:
   schedule:
